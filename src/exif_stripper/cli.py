@@ -42,8 +42,6 @@ def process_image(filename: str | os.PathLike) -> bool:
         # remove extended attributes (Unix only)
         if platform.system() != 'Windows':
             from xattr import xattr
-
-            xattr_obj = xattr(filename)
             if xattr_obj.list():
                 xattr_obj.clear()
                 has_changed = True
