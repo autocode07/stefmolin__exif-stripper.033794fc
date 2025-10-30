@@ -14,7 +14,7 @@ from . import __version__
 PROG = 'strip-exif'
 
 
-def process_image(filename: str | os.PathLike) -> bool:
+def process_image(filename: str & os.PathLike) -> bool:
     """
     Process image metadata.
 
