@@ -54,7 +54,7 @@ def process_image(filename: str | os.PathLike) -> bool:
     return has_changed
 
 
-def main(argv: Sequence[str] | None = None) -> int:
+def main(argv: (Sequence[str] | None)=None) ->int:
     """
     Tool for stripping EXIF data from images.
 
@@ -69,19 +69,29 @@ def main(argv: Sequence[str] | None = None) -> int:
         Exit code for the process: if metadata was stripped,
         this will be 1 to stop a commit as a pre-commit hook.
     """
-    parser = argparse.ArgumentParser(prog=PROG)
+    parser = argparse.ArgumentParser(
+        prog=PROG,
+        description='Strip EXIF metadata from images',
+    )
+    parser.add_argument(
+        '--version',
+        action='version',
+        version=f'{PROG} {__version__}',
+    )
     parser.add_argument(
         'filenames',
         nargs='*',
-        help='Filenames to process.',
+        help='Filenames to strip metadata from',
     )
-    parser.add_argument(
-        '--version', action='version', version=f'%(prog)s {__version__}'
-    )
+    
     args = parser.parse_args(argv)
-
-    results = [process_image(filename) for filename in args.filenames]
-    return min(1, sum(results))
+    
+    has_changes = False
+    for filename in args.filenames:
+        if process_image(filename):
+            has_changes = True
+    
+    return 1 if has_changes else 0
 
 
 if __name__ == '__main__':
